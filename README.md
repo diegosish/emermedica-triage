@@ -397,4 +397,4 @@ pytest --cov=app --cov-report=term-missing
 
 ## Autoría
 
-Prototipo desarrollado como prueba técnica para Emermédica — Rol AI Dev.
+Prototipo desarrollado por Diego Fernando Martínez
