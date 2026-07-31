@@ -1,0 +1,208 @@
+{
+  "info": {
+    "_postman_id": "e1a2b3c4-d5e6-7f89-abcd-1234567890ab",
+    "name": "Emermédica - Asistente de Triage",
+    "description": "Colección de pruebas para el prototipo de asistente inteligente de triage. Incluye los 3 endpoints requeridos y los 4 casos de prueba de la especificación técnica.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000",
+      "type": "string"
+    },
+    {
+      "key": "session_id",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "GET /",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/",
+              "host": ["{{base_url}}"],
+              "path": [""]
+            }
+          }
+        },
+        {
+          "name": "GET /health",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/health",
+              "host": ["{{base_url}}"],
+              "path": ["health"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Chat",
+      "item": [
+        {
+          "name": "POST /chat - Primer turno (sin session_id)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const body = pm.response.json();",
+                  "    if (body.session_id) {",
+                  "        pm.collectionVariables.set('session_id', body.session_id);",
+                  "    }",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"Hola, tengo dolor de cabeza desde hace 2 días\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/chat",
+              "host": ["{{base_url}}"],
+              "path": ["chat"]
+            }
+          }
+        },
+        {
+          "name": "POST /chat - Turno posterior (con session_id)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{session_id}}\",\n  \"message\": \"Tengo 34 años, sin fiebre, sin vómito, es un dolor pulsátil frontal\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/chat",
+              "host": ["{{base_url}}"],
+              "path": ["chat"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Triage",
+      "item": [
+        {
+          "name": "Caso 1: Dolor torácico + disnea → Triage I",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sintomas\": \"Dolor fuerte en el pecho y dificultad para respirar\",\n  \"edad\": 45,\n  \"sexo\": \"masculino\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/triage",
+              "host": ["{{base_url}}"],
+              "path": ["triage"]
+            }
+          }
+        },
+        {
+          "name": "Caso 2: Fiebre 39°C x 3 días → Triage II",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sintomas\": \"Fiebre de 39 grados desde hace 3 días, malestar general\",\n  \"edad\": 35\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/triage",
+              "host": ["{{base_url}}"],
+              "path": ["triage"]
+            }
+          }
+        },
+        {
+          "name": "Caso 3: Tos y congestión nasal → Triage III o IV",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sintomas\": \"Tengo tos y congestión nasal desde hace dos días, sin fiebre\",\n  \"edad\": 28\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/triage",
+              "host": ["{{base_url}}"],
+              "path": ["triage"]
+            }
+          }
+        },
+        {
+          "name": "Caso 4: Dolor leve de garganta → Triage IV",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"sintomas\": \"Tengo un dolor muy leve en la garganta desde ayer, sin fiebre\",\n  \"edad\": 30\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/triage",
+              "host": ["{{base_url}}"],
+              "path": ["triage"]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Atención",
+      "item": [
+        {
+          "name": "POST /atencion - Recuperar por sesión",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"session_id\": \"{{session_id}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/atencion",
+              "host": ["{{base_url}}"],
+              "path": ["atencion"]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
